@@ -9,7 +9,7 @@ public static class GeneratePassword
   private static readonly char[] chars = ("abcdefghijklmnopqrstuvwxyz" +
                                           "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
                                           "0123456789" +
-                                          "$#_!%*&").ToCharArray();
+                                          "#_!%*&").ToCharArray();
   public static string GenerateUniquePassword(int size)
   {
     byte[] data = new byte[4 * size];
