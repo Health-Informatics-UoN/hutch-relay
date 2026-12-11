@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   publish-container:
-    uses: health-informatics-uon/workflows/.github/workflows/publish-pr-container.yml@1.8.2
+    uses: health-informatics-uon/workflows/.github/workflows/publish-pr-container.yml@1.11.2
     with:
       image-name: hutch/relay
       image-description: "Hutch Relay pull request container image"
