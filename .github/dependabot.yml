@@ -1,0 +1,82 @@
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directories:
+      - "/app/Hutch.Relay"
+      - "/lib/Hutch.Rackit"
+      - "/samples/RACKit/BasicTaskApi"
+      - "/tests/Hutch.Rackit.Tests"
+      - "/tests/Hutch.Relay.Tests"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "fix(dependencies): "
+    groups:
+      nuget-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      nuget-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(dependencies): "
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+          - "major"
+
+  - package-ecosystem: "docker"
+    directory: "/app/Hutch.Relay"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(dependencies): "
+    groups:
+      docker:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+          - "major"
+
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(dependencies): "
+    groups:
+      docker-compose:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+          - "major"

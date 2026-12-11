@@ -1,4 +1,4 @@
-name: hutch-relay-dev
+name: hutch-relay
 
 services:
   db:
