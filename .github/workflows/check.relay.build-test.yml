@@ -22,8 +22,8 @@ jobs:
     permissions: write-all
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.dotnet-version }}
       - name: dotnet build
@@ -44,7 +44,7 @@ jobs:
       # Producing Coverage report and PR Comment
 
       - name: Combine Coverage Reports # This is because one report is produced per project, and we want one result for all of them.
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.2.4
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5.6.2
         with:
           reports: "**/*.cobertura.xml" # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
           targetdir: "${{ github.workspace }}" # REQUIRED # The directory where the generated report should be saved.
@@ -57,7 +57,7 @@ jobs:
           classfilters: -*.Migrations.* # we don't want Migrations as they are auto-generated and untested
 
       - name: Upload Combined Coverage XML
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: ${{ github.workspace }}/Cobertura.xml
@@ -90,7 +90,7 @@ jobs:
       # Reporting Test outcomes
 
       - name: Upload Test Result Files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ${{ github.workspace }}/**/TestResults/**/*
@@ -102,7 +102,7 @@ jobs:
         if: |
           github.event.pull_request.head.repo.fork == false &&
           always()
-        uses: EnricoMi/publish-unit-test-result-action@v2.16.1
+        uses: EnricoMi/publish-unit-test-result-action@v2.26.0
         with:
           trx_files: "${{ github.workspace }}/**/*.trx"
 
