@@ -17,7 +17,6 @@ public static class ConfigureWebPipeline
     var monitoringOptions = app.Services.GetRequiredService<IOptions<MonitoringOptions>>().Value;
 
     app.UseSerilogRequestLogging();
-    app.UseHttpsRedirection();
     app.UseSwagger();
     app.UseSwaggerUI(c =>
       {
@@ -26,6 +25,10 @@ public static class ConfigureWebPipeline
       });
 
     app.MapUonVersionInformation();
+
+    app.UseRouting();
+    app.UseCors();
+    app.UseHttpsRedirection();
 
     app.UseAuthentication();
     app.UseAuthorization();

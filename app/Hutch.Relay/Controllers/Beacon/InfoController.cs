@@ -12,6 +12,7 @@ namespace Hutch.Relay.Controllers.Beacon;
 
 [ApiExplorerSettings(GroupName = ApiExplorerGroups.BeaconName)]
 [FeatureGate(Features.Beacon)]
+[EnableCors(CorsPolicyNames.BrowserClient)]
 [ApiController]
 [Route($"{BeaconApiConstants.RoutePrefix}")]
 public class InfoController(
