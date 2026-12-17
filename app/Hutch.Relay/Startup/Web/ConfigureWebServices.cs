@@ -52,6 +52,20 @@ public static class ConfigureWebServices
     b.Services.AddControllers().AddJsonOptions(DefaultJsonOptions.Configure);
     b.Services.AddEndpointsApiExplorer();
 
+    var allowedBrowserOrigins = b.Configuration
+      .GetSection("Cors:AllowedOrigins")
+      .Get<string[]>() ?? [];
+
+    b.Services.AddCors(options => options.AddPolicy(CorsPolicyNames.BrowserClient, policy =>
+    {
+      if (allowedBrowserOrigins.Length == 0) return;
+
+      policy
+        .WithOrigins(allowedBrowserOrigins)
+        .WithMethods("GET", "POST")
+        .AllowAnyHeader();
+    }));
+
     b.Services.AddAuthentication("Basic")
       .AddScheme<BasicAuthSchemeOptions, BasicAuthHandler>("Basic", opts => { opts.Realm = "relay"; });
 

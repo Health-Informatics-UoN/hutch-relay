@@ -4,6 +4,7 @@ using Hutch.Relay.Constants;
 using Hutch.Relay.Models.Beacon;
 using Hutch.Relay.Services;
 using Hutch.Relay.Services.Contracts;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement.Mvc;
@@ -12,6 +13,7 @@ namespace Hutch.Relay.Controllers.Beacon;
 
 [ApiExplorerSettings(GroupName = ApiExplorerGroups.BeaconName)]
 [FeatureGate(Features.Beacon)]
+[EnableCors(CorsPolicyNames.BrowserClient)]
 [ApiController]
 [Route($"{BeaconApiConstants.RoutePrefix}/[controller]")]
 public class IndividualsController(
