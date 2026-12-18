@@ -8,5 +8,5 @@ public class EntryTypeMeta : InfoMeta
 
   public required RequestSummary ReceivedRequestSummary { get; set; }
 
-  public bool TestMode { get; }
+  public bool TestMode { get; set; }
 }
