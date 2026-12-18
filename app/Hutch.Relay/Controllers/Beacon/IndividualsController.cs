@@ -32,7 +32,7 @@ public class IndividualsController(
   /// <param name="requestedSchema">Schema for returned results records; ignored by Relay due to lack of granularity support.</param>
   /// <returns></returns>
   [HttpGet]
-  public async Task<EntryTypeResponse> GetIndividuals(
+  public Task<EntryTypeResponse> GetIndividuals(
     [FromQuery] List<string> filters,
     [FromQuery] int skip = 0,
     [FromQuery] int limit = 0,
@@ -40,25 +40,46 @@ public class IndividualsController(
   {
     var granularity = _options.SecurityAttributes.DefaultGranularity;
 
-    ReturnedSchema schema = new()
+    RequestedSchema schema = new()
     {
       EntityType = "Individual",
       Schema = $"ga4gh-beacon-individual-v{BeaconApiConstants.SpecVersion}"
     };
 
-    // prep response meta based on config and request
+    var requestSummary = new RequestSummary
+    {
+      Filters = filters,
+      Granularity = granularity.ToString(),
+      Schemas = { schema }
+    };
+
+    return QueryIndividuals(filters, requestSummary);
+  }
+
+  private async Task<EntryTypeResponse> QueryIndividuals(
+    List<string> filters,
+    RequestSummary requestSummary)
+  {
+    var granularity = _options.SecurityAttributes.DefaultGranularity;
     EntryTypeMeta meta = new()
     {
       BeaconId = _options.Info.Id,
-      ReceivedRequestSummary = new()
+      ReceivedRequestSummary = requestSummary,
+      ReturnedSchemas =
       {
-        Filters = filters,
-        Granularity = granularity.ToString(),
-        Schemas = { schema },
+        new()
+        {
+          EntityType = "Individual",
+          Schema = $"ga4gh-beacon-individual-v{BeaconApiConstants.SpecVersion}"
+        }
       },
-      ReturnedSchemas = { schema },
       ReturnedGranularity = granularity.ToString(),
+      TestMode = requestSummary.TestMode
     };
+
+    // If test-mode is true don't query downstream data.
+    if (requestSummary.TestMode)
+      return CreateResponse(meta, individuals.GetResultsSummary(1));
 
     var matchedTerms = await filteringTerms.Find(filters);
 
@@ -69,11 +90,7 @@ public class IndividualsController(
 
     if (matchedTerms.Count != filters.Count) // Beacon terms rules are always AND, so any missing term means false
     {
-      return new()
-      {
-        Meta = meta,
-        ResponseSummary = individuals.GetEmptySummary()
-      };
+      return CreateResponse(meta, individuals.GetEmptySummary());
     }
 
     // Boolean matches don't require a downstream query as we don't need the exact count
@@ -84,21 +101,50 @@ public class IndividualsController(
         ResponseSummary = individuals.GetResultsSummary(1) // we know it's true; the count is irrelevant
       };
 
-    // try and queue downstream for the query 
+    // try and queue downstream for the query
     var queueName = await individuals.EnqueueDownstream(matchedTerms);
     if (queueName is null)
-      return new()
-      {
-        Meta = meta,
-        ResponseSummary = individuals.GetEmptySummary()
-      };
+      return CreateResponse(meta, individuals.GetEmptySummary());
 
     var results = await individuals.AwaitResults(queueName);
 
+    return CreateResponse(meta, results);
+  }
+
+  /// <summary>
+  /// Return a Summary of Individuals for a Beacon v2 POST query.
+  /// </summary>
+  /// <param name="request">Beacon entry-type query payload.</param>
+  /// <returns></returns>
+  [HttpPost]
+  public Task<EntryTypeResponse> PostIndividuals([FromBody] EntryTypePostRequest request)
+  {
+    var query = request.Query ?? new EntryTypePostQuery();
+    var filters = query.Filters?.Select(filter => filter.Id).ToList() ?? [];
+
+    var requestSummary = new RequestSummary
+    {
+      ApiVersion = request.Meta.ApiVersion,
+      Filters = filters,
+      IncludeResultsetResponses = query.IncludeResultsetResponses,
+      Pagination = query.Pagination ?? new(),
+      Parameters = query.RequestParameters,
+      Granularity = query.RequestedGranularity ?? nameof(Granularity.boolean),
+      TestMode = query.TestMode,
+      Schemas = request.Meta.RequestedSchemas ?? []
+    };
+
+    return QueryIndividuals(filters, requestSummary);
+  }
+
+  private EntryTypeResponse CreateResponse(
+    EntryTypeMeta meta,
+    EntryTypeResponseSummary responseSummary)
+  {
     return new()
     {
       Meta = meta,
-      ResponseSummary = results
+      ResponseSummary = responseSummary
     };
   }
 
